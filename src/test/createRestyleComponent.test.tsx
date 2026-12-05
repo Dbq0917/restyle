@@ -164,6 +164,28 @@ describe('createRestyleComponent', () => {
       await new Promise(resolve => setTimeout(resolve, 0));
     });
 
+    it('recalculates a responsive value after the window width changes', () => {
+      mockUseWindowDimensions.mockReturnValue({width: 375, height: 667});
+      const renderer = render(
+        <ThemeProvider theme={theme}>
+          <Component opacity={{phone: 0.5, tablet: 0.8}} />
+        </ThemeProvider>,
+      );
+      expect(renderer.root.findByType(View).props.style).toStrictEqual([
+        {opacity: 0.5},
+      ]);
+
+      mockUseWindowDimensions.mockReturnValue({width: 768, height: 667});
+      renderer.update(
+        <ThemeProvider theme={theme}>
+          <Component opacity={{phone: 0.5, tablet: 0.8}} />
+        </ThemeProvider>,
+      );
+      expect(renderer.root.findByType(View).props.style).toStrictEqual([
+        {opacity: 0.8},
+      ]);
+    });
+
     it('forwards refs', () => {
       const spy = jest.fn();
       render(

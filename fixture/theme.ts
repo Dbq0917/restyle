@@ -57,8 +57,17 @@ export const darkTheme: Theme = {
   colors: {
     ...theme.colors,
     background: palette.black,
+    cardPrimaryBackground: '#2A1C6B',
+    cardSecondaryBackground: '#075947',
     title: palette.white,
   },
 };
 
 export type Theme = typeof theme;
+
+export type ThemeName = 'light' | 'dark';
+
+export const themes: {light: Theme; dark: Theme} = {
+  light: theme,
+  dark: darkTheme,
+};

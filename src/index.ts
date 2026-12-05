@@ -15,3 +15,18 @@ export {default as createTheme} from './createTheme';
 export {default as createRestyleFunction} from './createRestyleFunction';
 export {default as createRestyleComponent} from './createRestyleComponent';
 export {default as composeRestyleFunctions} from './composeRestyleFunctions';
+export {
+  createPersistentThemeStore,
+  type CreateThemeStoreOptions,
+  type PersistentThemeStore,
+  type ThemePreferenceStatus,
+  type ThemeStoreSnapshot,
+} from './themeStore';
+export {
+  createThemePreferenceRecord,
+  readThemePreference,
+  writeThemePreference,
+  type PersistedThemePreference,
+  type ThemeStorage,
+} from './themeStorage';
+export {default as useThemePreference} from './hooks/useThemePreference';

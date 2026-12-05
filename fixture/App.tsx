@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect} from 'react';
 import {SafeAreaView, Switch} from 'react-native';
 
 import type {VariantProps} from './restyle';
@@ -8,8 +8,10 @@ import {
   createText,
   createRestyleComponent,
   createVariant,
+  useThemePreference,
 } from './restyle';
-import {theme, darkTheme, Theme} from './theme';
+import {Theme, themes} from './theme';
+import {themePreferenceStore} from './themePreference';
 
 const Box = createBox<Theme>();
 const Text = createText<Theme>();
@@ -34,9 +36,18 @@ const Card = createRestyleComponent<
 );
 
 const App = () => {
-  const [darkMode, setDarkMode] = useState(false);
+  const {themeName, setTheme, hydrate} =
+    useThemePreference(themePreferenceStore);
 
-  const selectedTheme = darkMode ? darkTheme : theme;
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  const darkMode = themeName === 'dark';
+  const selectedTheme = themes[themeName];
+  const toggleTheme = () => {
+    setTheme(darkMode ? 'light' : 'dark').catch(() => undefined);
+  };
 
   return (
     <ThemeProvider theme={selectedTheme}>
@@ -46,26 +57,30 @@ const App = () => {
             <Text variant="header">Welcome</Text>
             <Card variant="primary">
               <Text variant="body">
-                This is a simple example displaying how to use Restyle
+                Area A and Area B share the same persisted theme preference.
               </Text>
+              <Box
+                flexDirection="row"
+                justifyContent="space-between"
+                alignItems="center"
+              >
+                <Text variant="body">Area A</Text>
+                <Switch value={darkMode} onValueChange={toggleTheme} />
+              </Box>
             </Card>
             <Card variant="secondary">
               <Text variant="body">
-                You can find the theme in theme.ts. Update the theme values to
-                see how it changes this screen
+                Changing the theme from either area updates both areas before
+                the preference is written to storage.
               </Text>
-            </Card>
-            <Card
-              variant="primary"
-              flexDirection="row"
-              justifyContent="space-between"
-              alignItems="center"
-            >
-              <Text variant="body">Toggle dark mode</Text>
-              <Switch
-                value={darkMode}
-                onValueChange={(value: boolean) => setDarkMode(value)}
-              />
+              <Box
+                flexDirection="row"
+                justifyContent="space-between"
+                alignItems="center"
+              >
+                <Text variant="body">Area B</Text>
+                <Switch value={darkMode} onValueChange={toggleTheme} />
+              </Box>
             </Card>
           </Box>
         </SafeAreaView>
