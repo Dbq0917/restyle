@@ -7,4 +7,9 @@ export {
   createTheme,
   createRestyleComponent,
   createVariant,
+  DensityProvider,
+  DensityCard,
+  DensitySelector,
+  createDensityStore,
+  useDensity,
 } from '@shopify/restyle/src/index';
