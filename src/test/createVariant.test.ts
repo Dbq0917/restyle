@@ -1,5 +1,7 @@
 import createVariant from '../createVariant';
 import {BaseTheme} from '../types';
+import composeRestyleFunctions from '../composeRestyleFunctions';
+import {backgroundColorShorthand, spacingShorthand} from '../restyleFunctions';
 
 const theme: BaseTheme = {
   colors: {
@@ -227,6 +229,72 @@ describe('createVariant', () => {
       margin: 8,
       fontWeight: 'bold',
       color: '#111111',
+    });
+  });
+
+  it('lets a variant layer override aliases from its defaults', () => {
+    const aliasTheme: BaseTheme = {
+      ...theme,
+      boxVariants: {
+        defaults: {
+          backgroundColor: 'black',
+          padding: 's',
+        },
+        loose: {
+          bg: 'white',
+          p: 'l',
+        },
+      },
+    };
+    const variant = createVariant({themeKey: 'boxVariants'});
+
+    expect(
+      variant.func({variant: 'loose'}, {theme: aliasTheme, dimensions}),
+    ).toStrictEqual({
+      backgroundColor: '#EEEEEE',
+      padding: 24,
+    });
+  });
+
+  it('lets explicit aliases override variant defaults regardless of composition order', () => {
+    const aliasTheme: BaseTheme = {
+      ...theme,
+      boxVariants: {
+        defaults: {
+          backgroundColor: 'black',
+          padding: 's',
+        },
+      },
+    };
+    const variant = createVariant({themeKey: 'boxVariants'});
+    const withVariantLast = composeRestyleFunctions([
+      backgroundColorShorthand,
+      spacingShorthand,
+      variant,
+    ]);
+    const withVariantFirst = composeRestyleFunctions([
+      variant,
+      backgroundColorShorthand,
+      spacingShorthand,
+    ]);
+
+    expect(
+      withVariantLast.buildStyle(
+        {variant: 'defaults', bg: 'white', p: 'l'},
+        {theme: aliasTheme, dimensions},
+      ),
+    ).toStrictEqual({
+      backgroundColor: '#EEEEEE',
+      padding: 24,
+    });
+    expect(
+      withVariantFirst.buildStyle(
+        {variant: 'defaults', bg: 'white', p: 'l'},
+        {theme: aliasTheme, dimensions},
+      ),
+    ).toStrictEqual({
+      backgroundColor: '#EEEEEE',
+      padding: 24,
     });
   });
 });

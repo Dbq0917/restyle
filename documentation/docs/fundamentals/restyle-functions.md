@@ -5,6 +5,11 @@ title: Restyle functions
 
 Restyle functions are the bread and butter of Restyle. They specify how props should be mapped to values in a resulting style object, that can then be passed down to a React Native component. The props support responsive values and can be mapped to values in your theme.
 
+Aliases are shorthand for the preceding prop name. If a full property name
+and its alias are both provided, the full property name wins regardless of
+the order they appear in. Theme and variant defaults are applied first, so an
+explicit prop still overrides a default even when it uses an alias.
+
 ## Predefined Restyle functions
 
 The Restyle library comes with a number of predefined Restyle functions for your convenience. Properties within brackets are aliases / shorthands for the preceding prop name.

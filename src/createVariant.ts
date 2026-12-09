@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {StyleSheet, ViewStyle} from 'react-native';
 
 import {
   BaseTheme,
@@ -59,15 +59,20 @@ function createVariant<
       : {};
 
     if (!expandedProps && !defaults && !variantDefaults) return {};
-    return StyleSheet.flatten(
-      allRestyleFunctions.buildStyle(
-        {...defaults, ...variantDefaults, ...expandedProps},
-        {
-          theme,
-          dimensions,
-        },
-      ),
-    );
+
+    let styles: ViewStyle = {};
+    const layers = [defaults, variantDefaults, expandedProps];
+    for (const layer of layers) {
+      if (layer == null) continue;
+      styles = allRestyleFunctions.buildStyleObject(
+        layer as AllProps<Theme>,
+        {theme, dimensions},
+        styles,
+      );
+    }
+
+    const {stylesheet} = StyleSheet.create({stylesheet: styles});
+    return StyleSheet.flatten(stylesheet);
   };
   return {
     property,

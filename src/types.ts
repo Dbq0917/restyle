@@ -69,6 +69,7 @@ export interface RestyleFunctionContainer<
   property: P;
   themeKey: K | undefined;
   variant: boolean;
+  styleProperty?: RNStyleProperty;
   func: RestyleFunction<TProps, Theme>;
 }
 

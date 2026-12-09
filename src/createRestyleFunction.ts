@@ -18,7 +18,47 @@ const getMemoizedMapHashKey = (
   return `${dimensions?.height}x${dimensions?.width}-${themeKey}-${property}-${value}`;
 };
 
-const memoizedThemes: WeakMap<BaseTheme, any> = new WeakMap();
+interface MemoizedTheme {
+  entries: {[key: string]: {[key: string]: any}};
+  keys: string[];
+  nextKeyIndex: number;
+}
+
+const MAX_MEMOIZED_THEME_ENTRIES = 8192;
+const memoizedThemes = new WeakMap<BaseTheme, MemoizedTheme>();
+
+const getMemoizedTheme = (theme: BaseTheme) => {
+  let memoizedTheme = memoizedThemes.get(theme);
+  if (memoizedTheme == null) {
+    memoizedTheme = {entries: {}, keys: [], nextKeyIndex: 0};
+    memoizedThemes.set(theme, memoizedTheme);
+  }
+  return memoizedTheme;
+};
+
+const setMemoizedValue = (
+  memoizedTheme: MemoizedTheme,
+  key: string,
+  value: {[key: string]: any},
+) => {
+  if (memoizedTheme.entries[key] != null) {
+    memoizedTheme.entries[key] = value;
+    return;
+  }
+
+  if (memoizedTheme.keys.length < MAX_MEMOIZED_THEME_ENTRIES) {
+    memoizedTheme.keys.push(key);
+    memoizedTheme.entries[key] = value;
+    return;
+  }
+
+  const evictedKey = memoizedTheme.keys[memoizedTheme.nextKeyIndex];
+  delete memoizedTheme.entries[evictedKey];
+  memoizedTheme.keys[memoizedTheme.nextKeyIndex] = key;
+  memoizedTheme.entries[key] = value;
+  memoizedTheme.nextKeyIndex =
+    (memoizedTheme.nextKeyIndex + 1) % MAX_MEMOIZED_THEME_ENTRIES;
+};
 
 const createRestyleFunction = <
   Theme extends BaseTheme = BaseTheme,
@@ -43,9 +83,7 @@ const createRestyleFunction = <
     props,
     {theme, dimensions},
   ) => {
-    if (memoizedThemes.get(theme) == null) {
-      memoizedThemes.set(theme, {});
-    }
+    const memoizedTheme = getMemoizedTheme(theme);
 
     const memoizedMapHashKey = (() => {
       if (
@@ -93,9 +131,9 @@ const createRestyleFunction = <
     })();
 
     if (memoizedMapHashKey != null) {
-      const memoizedValue = memoizedThemes.get(theme)[memoizedMapHashKey];
+      const memoizedValue = memoizedTheme.entries[memoizedMapHashKey];
       if (memoizedValue != null) {
-        return memoizedValue;
+        return memoizedValue as {[key in S | P]?: any};
       }
     }
 
@@ -114,10 +152,11 @@ const createRestyleFunction = <
     if (value === undefined) return {};
 
     if (memoizedMapHashKey != null) {
-      memoizedThemes.get(theme)[memoizedMapHashKey] = {
+      const memoizedValue = {
         [styleProp]: value,
       };
-      return memoizedThemes.get(theme)[memoizedMapHashKey];
+      setMemoizedValue(memoizedTheme, memoizedMapHashKey, memoizedValue);
+      return memoizedValue as {[key in S | P]?: typeof value};
     }
     return {
       [styleProp]: value,
@@ -128,6 +167,7 @@ const createRestyleFunction = <
     property,
     themeKey,
     variant: false,
+    styleProperty: styleProp as RNStyleProperty,
     func,
   };
 };
